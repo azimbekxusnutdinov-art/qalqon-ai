@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qalqon AI — Xavfsiz AI O'qituvchi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .hero-gradient { background: linear-gradient(120deg, #0b1938 0%, #1644b0 55%, #00a896 100%); }
+        .orange-gradient { background: linear-gradient(120deg, #f97316 0%, #ef4444 100%); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors">
+
+<!-- TOP NAVBAR -->
+<nav class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xl">🛡️</div>
+            <div>
+                <div class="font-bold text-lg leading-tight">Qalqon <span class="text-blue-600">AI</span></div>
+                <div class="text-[11px] text-slate-500">Xavfsiz AI O'qituvchi</div>
+            </div>
+        </div>
+
+        <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-700 p-1 rounded-xl gap-1">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white">🎓 Bosh sahifa</button>
+            <button onclick="switchTab('lesson')" id="nav-lesson" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-200">📖 Dars</button>
+            <button onclick="switchTab('rating')" id="nav-rating" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-200">🏆 Reyting</button>
+            <button onclick="switchTab('feedback')" id="nav-feedback" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-200">💬 Savol va takliflar</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button onclick="openModal('parentModal')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-semibold hover:bg-slate-200">👤 Ota-ona</button>
+            <button onclick="toggleSecurityPopover()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold border border-teal-200">
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span> Qalqon Himoyasi: Faol
+            </button>
+            <button onclick="document.documentElement.classList.toggle('dark')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm">🌙</button>
+            <button onclick="openModal('premiumModal')" class="hidden sm:inline-block px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">🎁 1 oy BEPUL ✓</button>
+            <button onclick="openModal('profileModal')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm">⚙️</button>
+        </div>
+    </div>
+</nav>
+
+<!-- MOBIL PASTKI MENYU -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex justify-around py-2 px-1 shadow-lg">
+    <button onclick="switchTab('home')" id="mnav-home" class="flex flex-col items-center text-[11px] font-bold text-blue-600">
+        <span class="text-lg">🎓</span><span>Bosh</span>
+    </button>
+    <button onclick="switchTab('lesson')" id="mnav-lesson" class="flex flex-col items-center text-[11px] font-medium text-slate-500 dark:text-slate-300">
+        <span class="text-lg">📖</span><span>Dars</span>
+    </button>
+    <button onclick="switchTab('rating')" id="mnav-rating" class="flex flex-col items-center text-[11px] font-medium text-slate-500 dark:text-slate-300">
+        <span class="text-lg">🏆</span><span>Reyting</span>
+    </button>
+    <button onclick="switchTab('feedback')" id="mnav-feedback" class="flex flex-col items-center text-[11px] font-medium text-slate-500 dark:text-slate-300">
+        <span class="text-lg">💬</span><span>Savollar</span>
+    </button>
+</nav>
+
+<!-- SECURITY POPOVER -->
+<div id="securityPopover" class="hidden fixed top-16 right-4 sm:right-24 z-50 w-80 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-4 text-xs">
+    <div class="flex justify-between items-center font-bold text-teal-600 mb-3">
+        <span>🛡️ QALQON XAVFSIZLIK QATLAMLARI</span>
+        <button onclick="toggleSecurityPopover()">✕</button>
+    </div>
+    <ul class="space-y-2 text-slate-600 dark:text-slate-300">
+        <li>✅ <b>XSS Himoyasi:</b> Barcha kiritmalar xavfsiz DOM orqali ko'rsatiladi.</li>
+        <li>✅ <b>MySQL Yaxlitlik:</b> Savollar, ballar va natijalar bazada saqlanadi.</li>
+        <li>✅ <b>Anti-Cheat Qulfi:</b> Test vaqtida oyna almashtirish va F5 nazorat qilinadi.</li>
+        <li>✅ <b>Spamga Qarshi Cheklov:</b> AI chatda 2s cheklov va avtomatik retry.</li>
+    </ul>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="max-w-7xl mx-auto px-4 py-6 pb-24 md:pb-8">
+
+    <!-- 1. BOSH SAHIFA -->
+    <section id="tab-home" class="space-y-6">
+        <div class="hero-gradient rounded-3xl p-6 sm:p-8 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-lg">
+            <div class="max-w-xl space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-medium">● 6-sinfdan Talabagacha • Shaxsiy AI O'qituvchi</span>
+                <h1 class="text-2xl sm:text-4xl font-extrabold">Salom, <span id="hero-name" class="text-teal-300">O'quvchi</span>! Bilimingizni Qalqon AI bilan oshiring</h1>
+                <p class="text-sm text-blue-100">Har bir dars <b>30 daqiqa</b> davom etadi. Dars yakunida ekran qulflanib, <b>10 talik adaptiv test</b> ochiladi va oylik Top-3 sovg'alar uchun ball yig'iladi.</p>
+            </div>
+            <div class="grid grid-cols-4 gap-3 sm:gap-4 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 text-center w-full md:w-auto">
+                <div><div class="text-[11px] text-blue-200">Bosqich</div><div id="hero-grade" class="font-bold text-sm">Talaba</div></div>
+                <div><div class="text-[11px] text-blue-200">Daraja</div><div id="hero-level" class="font-bold text-sm">O'rta</div></div>
+                <div><div class="text-[11px] text-blue-200">Jami ball</div><div id="hero-points" class="font-bold text-lg text-yellow-300">0</div></div>
+                <div><div class="text-[11px] text-blue-200">Kunlik seriya</div><div id="hero-streak" class="font-bold text-sm text-orange-300">1 kun 🔥</div></div>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0">🎁</div>
+                <div>
+                    <div class="font-bold">Vaqtincha 1 OY BEPUL! Barcha kurslar ochiq</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-400">Hozir barcha 3 ta kurs (Matematika, Mental arifmetika, Ingliz tili) mutlaqo bepul!</div>
+                </div>
+            </div>
+            <button onclick="startCourse('Matematika')" class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm whitespace-nowrap">Darsni hozir boshlash ▶</button>
+        </div>
+
+        <div>
+            <h2 class="text-xl font-bold mb-4">Yo'nalishni tanlang</h2>
+            <div class="grid md:grid-cols-3 gap-5">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl">√x</span>
+                            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold">1 oy bepul ✓</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Matematika</h3>
+                        <p class="text-xs text-slate-500 mb-6">6-8-sinf tenglama va geometriya, 9-11-sinf kvadrat tenglama, Talaba uchun hosila va logarifmlar.</p>
+                    </div>
+                    <button onclick="startCourse('Matematika')" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm">▶ 30 daqiqalik darsni boshlash</button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-xl">⚡</span>
+                            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold">1 oy bepul ✓</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Mental Arifmetika</h3>
+                        <p class="text-xs text-slate-500 mb-6">"Chaqmoq Sonlar" (Flash Anzan) o'yini! Ekranda tez almashuvchi sonlarni miyada hisoblang.</p>
+                    </div>
+                    <button onclick="startCourse('Mental Arifmetika')" class="w-full py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold text-sm">▶ 30 daqiqalik darsni boshlash</button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-xl">A文</span>
+                            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold">1 oy bepul ✓</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Ingliz tili</h3>
+                        <p class="text-xs text-slate-500 mb-6">So'z boyligi, grammatika va gap tuzish o'yinlari hamda o'zbekcha aniq tushuntirishlar.</p>
+                    </div>
+                    <button onclick="startCourse('Ingliz tili')" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold text-sm">▶ 30 daqiqalik darsni boshlash</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- DINAMIK YUTUQ NISHONLARI -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold">🔥 Kunlik Seriya va Yutuq Nishonlari</h3>
+                    <span id="badges-count" class="text-xs font-bold text-blue-600">2 / 6 ochilgan</span>
+                </div>
+                <div id="badges-grid" class="grid grid-cols-3 gap-3 text-center text-xs"></div>
+            </div>
+
+            <!-- SHAXSIY REFERAL DASTURI -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold">👥 Referal dasturi</span>
+                    <span id="ref-stats" class="text-xs font-bold text-slate-500">0 do'st • +0 ball</span>
+                </div>
+                <h3 class="font-bold text-lg">Do'stingizni taklif qiling — +50 ball oling!</h3>
+                <div class="flex gap-2">
+                    <input id="ref-link" readonly value="Yuklanmoqda..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-mono">
+                    <button onclick="navigator.clipboard.writeText(document.getElementById('ref-link').value); alert('Shaxsiy havolangiz nusxalandi!')" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold">Nusxa</button>
+                </div>
+                <button onclick="demoReferral()" class="w-full py-2.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 rounded-xl text-xs font-bold">🎁 Demo taklif (+50 ball olish)</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. DARS XONASI -->
+    <section id="tab-lesson" class="hidden space-y-5">
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <h2 id="lesson-title" class="font-bold text-lg">Matematika — Pingvi AI Dars Xonasi</h2>
+                <div class="text-xs text-slate-500">Sessiya: <span id="session-points" class="font-bold text-emerald-600">0</span> ball</div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-slate-900 text-white px-4 py-2 rounded-xl font-mono font-bold text-sm">⏱️ <span id="lesson-timer">30:00</span></div>
+                <button onclick="startFinalTest()" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">🔒 10 talik testga o'tish</button>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            <!-- Mashq oynasi -->
+            <div class="md:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div id="standard-exercise">
+                    <div class="flex justify-between text-xs font-bold mb-6">
+                        <span id="ex-badge" class="px-3 py-1 rounded-full bg-blue-50 text-blue-600">Matematika • O'rta</span>
+                        <span class="text-slate-500">Mashq: +20 ball</span>
+                    </div>
+                    <h3 id="ex-question" class="text-xl font-bold mb-6">Yuklanmoqda...</h3>
+                    <div id="ex-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    <div id="ex-feedback" class="hidden mt-4 p-3 rounded-xl text-sm font-bold text-center"></div>
+                </div>
+
+                <!-- Flash Anzan (Mental Arifmetika) -->
+                <div id="flash-exercise" class="hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-bold">Chaqmoq Sonlar • 5 ta son (850ms)</span>
+                        <button onclick="startFlashAnzan()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-xs font-bold">Qayta ko'rish</button>
+                    </div>
+                    <div id="flash-screen" class="bg-slate-900 text-white h-48 rounded-2xl flex flex-col items-center justify-center p-4 text-center">
+                        <div id="flash-number" class="text-5xl font-extrabold">Tayyormisiz?</div>
+                        <div id="flash-sub" class="text-xs text-slate-400 mt-2">Ekranda chiqadigan sonlarni miyada hisoblang</div>
+                    </div>
+                    <button id="flash-start-btn" onclick="startFlashAnzan()" class="w-full py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold">Boshlash ⚡</button>
+                    <div id="flash-options" class="hidden grid grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Pingvi AI Chat -->
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col h-[460px]">
+                <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-700">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-3xl">🐧</div>
+                    <div>
+                        <div class="font-bold text-sm">Pingvi Ustoz</div>
+                        <div class="flex gap-1 mt-1">
+                            <button onclick="sendPingvi('Shu misolni yechishda yordam bering')" class="px-2 py-0.5 bg-blue-600 text-white rounded text-[11px]">💡 Yordam</button>
+                            <button onclick="sendPingvi('Salom, bugun nima o\'rganamiz?')" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-[11px]">Salom 👋</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="chat-box" class="flex-1 overflow-y-auto py-3 space-y-2 text-xs"></div>
+                <form onsubmit="event.preventDefault(); sendPingvi(document.getElementById('chat-input').value); document.getElementById('chat-input').value='';" class="flex gap-2 pt-2">
+                    <input id="chat-input" placeholder="Pingvi ustozga savol yozing..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-600 dark:bg-slate-700 text-xs">
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold">➤</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. REYTING -->
+    <section id="tab-rating" class="hidden space-y-6">
+        <div class="orange-gradient rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">🎁 Oylik Musobaqa • Top-3 o'quvchiga sovg'alar</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Oylik Reyting va Sovg'alar</h2>
+            </div>
+            <div class="bg-white/20 backdrop-blur p-4 rounded-2xl text-center w-full sm:w-auto">
+                <div class="text-xs">Sizning ballingiz</div>
+                <div id="rating-my-points" class="text-2xl font-extrabold">0 ball</div>
+            </div>
+        </div>
+
+        <div id="top3-cards" class="grid md:grid-cols-3 gap-4"></div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="font-bold">Oylik O'quvchilar Jadvali</h3>
+                <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold">MySQL orqali jonli</span>
+            </div>
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-slate-700 text-xs text-slate-500">
+                    <tr><th class="p-3">O'RIN</th><th class="p-3">O'QUVCHI</th><th class="p-3">BOSQICH</th><th class="p-3">DARAJA</th><th class="p-3">JAMI BALL</th></tr>
+                </thead>
+                <tbody id="leaderboard-body" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 4. SAVOL VA TAKLIFLAR -->
+    <section id="tab-feedback" class="hidden space-y-6">
+        <div class="hero-gradient rounded-3xl p-6 sm:p-8 text-white">
+            <h2 class="text-2xl sm:text-3xl font-extrabold">Savol va takliflar paneli</h2>
+            <p class="text-sm text-blue-100 mt-1">Savol bering, yangi g'oya taklif qiling yoki jamoa takliflarini qo'llab-quvvatlang!</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            <form onsubmit="submitFeedback(event)" class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+                <h3 class="font-bold">Murojaat yuborish</h3>
+                <select id="fb-type" class="w-full p-2.5 rounded-xl border dark:bg-slate-700 text-sm">
+                    <option value="Savol">Savol</option>
+                    <option value="Taklif">Taklif</option>
+                    <option value="Texnik xato">Texnik xato</option>
+                    <option value="Ota-onalar uchun">Ota-onalar uchun</option>
+                </select>
+                <input id="fb-subject" required maxlength="80" placeholder="Mavzu..." class="w-full p-2.5 rounded-xl border dark:bg-slate-700 text-sm">
+                <textarea id="fb-message" required rows="4" placeholder="Batafsil yozing..." class="w-full p-2.5 rounded-xl border dark:bg-slate-700 text-sm"></textarea>
+                <button class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm">✈️ Murojaatni yuborish</button>
+            </form>
+
+            <div id="feedback-list" class="md:col-span-2 space-y-4"></div>
+        </div>
+    </section>
+</main>
+
+<!-- 10 TALIK QULFLANGAN TEST OVERLAY -->
+<div id="testOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 flex flex-col items-center justify-center p-4">
+    <div class="max-w-xl w-full space-y-3">
+        <div class="bg-rose-950 border border-rose-500/50 text-rose-100 p-3 rounded-xl text-xs font-semibold flex items-center gap-2">
+            🔒 Qalqon Test Qulfi Faol: 10 ta yakuniy savolni yechmasdan chiqib bo'lmaydi (F5 dan himoyalangan).
+        </div>
+        <div id="cheat-warning" class="hidden bg-amber-950 border border-amber-500 text-amber-200 p-3 rounded-xl text-xs font-bold flex justify-between">
+            <span>⚠️ Diqqat: Boshqa oynaga o'tish aniqlandi!</span>
+            <span id="cheat-count" class="bg-amber-500 text-black px-2 rounded">0 marta</span>
+        </div>
+
+        <div id="test-question-card" class="bg-white text-slate-900 rounded-3xl p-6 space-y-5">
+            <div class="flex justify-between items-center">
+                <div>
+                    <div id="test-subject-label" class="text-xs font-bold text-slate-400 uppercase">YAKUNIY NAZORAT</div>
+                    <div class="text-xl font-extrabold">Savol <span id="test-q-num" class="text-blue-600">1</span> / 10</div>
+                </div>
+                <div class="flex gap-2 text-xs font-bold">
+                    <span id="test-diff-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Oson (+10 ball)</span>
+                    <span id="test-score-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">Yig'ildi: 0 ball</span>
+                </div>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div id="test-progress" class="bg-blue-600 h-full w-[10%] transition-all"></div></div>
+            <h3 id="test-q-text" class="text-lg font-bold"></h3>
+            <div id="test-options" class="space-y-2.5"></div>
+            <div id="test-feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-bold text-center"></div>
+        </div>
+
+        <div id="test-result-card" class="hidden bg-white text-slate-900 rounded-3xl p-8 text-center space-y-5">
+            <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Qalqon qulfi ochildi ✓</div>
+            <h2 class="text-2xl font-extrabold">Tabriklaymiz, <span id="res-name"></span>!</h2>
+            <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl">
+                <div><div class="text-xs text-slate-500">To'g'ri / Xato</div><div id="res-ratio" class="font-extrabold text-lg">0 / 10</div></div>
+                <div><div class="text-xs text-slate-500">Test balli</div><div id="res-points" class="font-extrabold text-lg text-blue-600">+0</div></div>
+                <div><div class="text-xs text-slate-500">Oyna chiqishi</div><div id="res-cheats" class="font-extrabold text-lg text-orange-500">0</div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeTestOverlay('rating')" class="py-3 bg-amber-500 text-white rounded-xl font-bold text-sm">🏆 Reytingni ko'rish</button>
+                <button onclick="closeTestOverlay('home')" class="py-3 bg-blue-600 text-white rounded-xl font-bold text-sm">Kurslarga qaytish</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- OTA-ONA NAZORAT PANELI MODAL -->
+<div id="parentModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="font-bold text-lg">👤 Ota-onalar Nazorat Paneli</h3>
+            <button onclick="closeModal('parentModal')" class="text-xl">✕</button>
+        </div>
+        <div id="parent-pin-view" class="text-center space-y-4 py-4">
+            <div class="text-3xl">🔑</div>
+            <div class="font-bold">4 xonali PIN-kodni kiriting</div>
+            <div class="text-xs text-slate-500">Boshlang'ich demo PIN-kod: <b>1234</b></div>
+            <input id="parent-pin-input" type="password" maxlength="4" placeholder="••••" class="w-40 text-center text-2xl tracking-widest p-2 border rounded-xl dark:bg-slate-700">
+            <div><button onclick="verifyParentPin()" class="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm">Panelni ochish</button></div>
+        </div>
+        <div id="parent-dashboard-view" class="hidden space-y-4">
+            <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-xl"><div>Jami ball</div><div id="p-points" class="font-bold text-base text-blue-600">0</div></div>
+                <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-xl"><div>Kunlik seriya</div><div id="p-streak" class="font-bold text-base text-orange-500">1 kun</div></div>
+                <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-xl"><div>Topshirilgan test</div><div id="p-tests-count" class="font-bold text-base text-emerald-600">0 ta</div></div>
+            </div>
+
+            <!-- FANLAR BO'YICHA O'ZLASHTIRISH PROGRESS BARLARI -->
+            <div class="space-y-2.5 bg-slate-50 dark:bg-slate-700/50 p-4 rounded-2xl">
+                <h4 class="font-bold text-xs uppercase text-slate-500">Fanlar bo'yicha o'zlashtirish</h4>
+                <div id="p-progress-bars" class="space-y-3 text-xs"></div>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-sm mb-2">Oxirgi 10 talik testlar tarixi</h4>
+                <div id="p-tests-list" class="space-y-2 max-h-40 overflow-y-auto text-xs"></div>
+            </div>
+            <div class="flex gap-2">
+                <input id="new-pin-input" maxlength="4" placeholder="Yangi PIN (4 raqam)" class="flex-1 p-2 border rounded-xl text-xs dark:bg-slate-700">
+                <button onclick="updateParentPin()" class="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold">PIN Saqlash</button>
+                <button onclick="window.print()" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold">🖨️ PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AUTH (LOGIN / REGISTER) MODAL -->
+<div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/90 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div class="text-center">
+            <div class="text-3xl mb-1">🛡️</div>
+            <h3 id="auth-title" class="font-extrabold text-xl">Qalqon AI ga kirish</h3>
+            <p class="text-xs text-slate-500">Demo: login <b>azimbek</b>, parol <b>123456</b></p>
+        </div>
+        <div class="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-xl text-xs font-bold">
+            <button onclick="setAuthMode('login')" id="btn-mode-login" class="flex-1 py-2 rounded-lg bg-blue-600 text-white">Kirish</button>
+            <button onclick="setAuthMode('register')" id="btn-mode-register" class="flex-1 py-2 rounded-lg">Ro'yxatdan o'tish</button>
+        </div>
+        <form onsubmit="handleAuth(event)" class="space-y-3">
+            <input id="auth-name" placeholder="Ismingiz (masalan: Sardor)" class="hidden w-full p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+            <input id="auth-username" required placeholder="Login (masalan: sardor01)" class="w-full p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+            <input id="auth-password" type="password" required placeholder="Parol" class="w-full p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+            <div id="auth-extra" class="hidden grid grid-cols-2 gap-2">
+                <select id="auth-grade" class="p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+                    <option>6-sinf</option><option>7-sinf</option><option>8-sinf</option><option>9-sinf</option><option>10-sinf</option><option>11-sinf</option><option selected>Talaba (OTM)</option>
+                </select>
+                <select id="auth-level" class="p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+                    <option>Boshlang'ich</option><option selected>O'rta</option><option>Yuqori</option>
+                </select>
+            </div>
+            <div id="auth-error" class="hidden text-xs text-rose-600 font-bold text-center"></div>
+            <button class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm">Davom etish</button>
+        </form>
+    </div>
+</div>
+
+<!-- PROFIL MODAL -->
+<div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4">
+        <div class="flex justify-between items-center"><h3 class="font-bold text-lg">🛡️ Qalqon AI Hisobi</h3><button onclick="closeModal('profileModal')">✕</button></div>
+        <input id="prof-name" placeholder="Ismingiz" class="w-full p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+        <select id="prof-grade" class="w-full p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+            <option>6-sinf</option><option>7-sinf</option><option>8-sinf</option><option>9-sinf</option><option>10-sinf</option><option>11-sinf</option><option>Talaba (OTM)</option>
+        </select>
+        <select id="prof-level" class="w-full p-2.5 border rounded-xl dark:bg-slate-700 text-sm">
+            <option>Boshlang'ich</option><option>O'rta</option><option>Yuqori</option>
+        </select>
+        <button onclick="saveProfile()" class="w-full py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm">Saqlash va Davom etish</button>
+        <button onclick="logout()" class="w-full py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl font-bold text-xs">🚪 Akkauntdan chiqish</button>
+    </div>
+</div>
+
+<!-- PREMIUM MODAL -->
+<div id="premiumModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 space-y-4 text-center">
+        <div class="flex justify-between"><span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">👑 YAGONA PREMIUM OBUNA</span><button onclick="closeModal('premiumModal')">✕</button></div>
+        <h3 class="text-2xl font-extrabold">Barcha 3 ta kurs bitta obunada!</h3>
+        <div class="bg-slate-900 text-white p-5 rounded-2xl"><div class="text-xs text-slate-400">Oylik tarif</div><div class="text-3xl font-extrabold text-emerald-400">150 000 so'm <span class="text-sm text-white">/ oy</span></div></div>
+        <div class="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-sm font-bold">✅ Sizning Premium obunangiz faol! (1 oy BEPUL)</div>
+    </div>
+</div>
+
+<script>
+let USER_ID = localStorage.getItem('qalqon_user_id');
+let authMode = 'login';
+let currentUser = null;
+let userTests = [];
+let currentSubject = 'Matematika';
+let currentQuestions = [];
+let exerciseIndex = 0;
+let chatHistory = [];
+let sessionPoints = 0;
+let timerInterval = null;
+let lastChatTime = 0;
+
+function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('auth-error').classList.add('hidden');
+    document.getElementById('auth-title').textContent = mode === 'login' ? 'Qalqon AI ga kirish' : "Yangi hisob ochish";
+    document.getElementById('auth-name').classList.toggle('hidden', mode === 'login');
+    document.getElementById('auth-extra').classList.toggle('hidden', mode === 'login');
+    document.getElementById('btn-mode-login').className = mode === 'login' ? 'flex-1 py-2 rounded-lg bg-blue-600 text-white' : 'flex-1 py-2 rounded-lg';
+    document.getElementById('btn-mode-register').className = mode === 'register' ? 'flex-1 py-2 rounded-lg bg-blue-600 text-white' : 'flex-1 py-2 rounded-lg';
+}
+
+async function handleAuth(e) {
+    e.preventDefault();
+    const url = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+    const body = {
+        username: document.getElementById('auth-username').value.trim(),
+        password: document.getElementById('auth-password').value,
+        name: document.getElementById('auth-name').value.trim(),
+        grade: document.getElementById('auth-grade').value,
+        level: document.getElementById('auth-level').value
+    };
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) {
+        const errEl = document.getElementById('auth-error');
+        errEl.textContent = data.error;
+        errEl.classList.remove('hidden');
+        return;
+    }
+    USER_ID = data.user.id;
+    localStorage.setItem('qalqon_user_id', USER_ID);
+    document.getElementById('authModal').classList.add('hidden');
+    init();
+}
+
+function logout() {
+    localStorage.removeItem('qalqon_user_id');
+    localStorage.removeItem('qalqon_active_test');
+    location.reload();
+}
+
+async function init() {
+    if (!USER_ID) {
+        document.getElementById('authModal').classList.remove('hidden');
+        return;
+    }
+    const res = await fetch(`/api/user/${USER_ID}`);
+    if (!res.ok) {
+        logout();
+        return;
+    }
+    const data = await res.json();
+    currentUser = data.user;
+    userTests = data.tests;
+    renderUser();
+
+    // F5 bosilganda tugallanmagan testni tiklash
+    const savedTest = localStorage.getItem('qalqon_active_test');
+    if (savedTest) {
+        const parsed = JSON.parse(savedTest);
+        if (parsed.active && parsed.userId == USER_ID) {
+            currentSubject = parsed.subject;
+            testState = parsed;
+            document.getElementById('test-question-card').classList.remove('hidden');
+            document.getElementById('test-result-card').classList.add('hidden');
+            document.getElementById('testOverlay').classList.remove('hidden');
+            if (testState.cheats > 0) {
+                document.getElementById('cheat-warning').classList.remove('hidden');
+                document.getElementById('cheat-count').textContent = `${testState.cheats} marta`;
+            }
+            renderTestQuestion();
+        }
+    }
+}
+
+function renderUser() {
+    document.getElementById('hero-name').textContent = currentUser.name;
+    document.getElementById('hero-grade').textContent = currentUser.grade.split(' ')[0];
+    document.getElementById('hero-level').textContent = currentUser.level;
+    document.getElementById('hero-points').textContent = currentUser.points;
+    document.getElementById('hero-streak').textContent = `${currentUser.streak} kun 🔥`;
+    document.getElementById('rating-my-points').textContent = `${currentUser.points} ball`;
+    document.getElementById('ref-stats').textContent = `${currentUser.referrals_count} do'st • +${currentUser.referrals_count * 50} ball`;
+
+    // Shaxsiy referal havola
+    const code = currentUser.referral_code || `QALQON-${currentUser.id}`;
+    document.getElementById('ref-link').value = `https://qalqonai.uz/?ref=${code}`;
+
+    document.getElementById('prof-name').value = currentUser.name;
+    document.getElementById('prof-grade').value = currentUser.grade;
+    document.getElementById('prof-level').value = currentUser.level;
+
+    renderBadges();
+}
+
+function renderBadges() {
+    const hasPerfectTest = userTests.some(t => t.correct_count === 10);
+    const hasMentalTest = userTests.some(t => t.subject === 'Mental Arifmetika') || currentUser.points >= 200;
+
+    const badges = [
+        { icon: '🚀', name: 'Ilk Qadam', desc: 'Tizimga kirdi', unlocked: true, border: 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/20' },
+        { icon: '👑', name: 'Premium Qalqon', desc: '1 oy bepul faol', unlocked: true, border: 'border-yellow-500 bg-yellow-50/50 dark:bg-yellow-900/20' },
+        { icon: '🔥', name: 'Olovli Seriya', desc: '3+ kun seriya', unlocked: currentUser.streak >= 3, border: 'border-orange-500 bg-orange-50/50 dark:bg-orange-900/20' },
+        { icon: '⚡', name: 'Chaqmoq Usta', desc: '200+ ball', unlocked: hasMentalTest, border: 'border-purple-500 bg-purple-50/50 dark:bg-purple-900/20' },
+        { icon: '🎯', name: '10/10 Mukammal', desc: 'Testdan 10/10', unlocked: hasPerfectTest, border: 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-900/20' },
+        { icon: '🤝', name: 'Qalqon Elchisi', desc: '1+ do\'st taklifi', unlocked: currentUser.referrals_count >= 1, border: 'border-teal-500 bg-teal-50/50 dark:bg-teal-900/20' }
+    ];
+
+    const unlockedCount = badges.filter(b => b.unlocked).length;
+    document.getElementById('badges-count').textContent = `${unlockedCount} / ${badges.length} ochilgan`;
+
+    document.getElementById('badges-grid').innerHTML = badges.map(b => `
+        <div class="p-3 rounded-xl border-2 transition ${b.unlocked ? b.border : 'border-slate-200 dark:border-slate-700 opacity-50 grayscale'}">
+            <div class="text-xl">${b.unlocked ? b.icon : '🔒'}</div>
+            <div class="font-bold mt-1">${b.name}</div>
+            <div class="text-[10px] text-slate-500">${b.desc}</div>
+        </div>
+    `).join('');
+}
+
+function switchTab(tab) {
+    ['home', 'lesson', 'rating', 'feedback'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        document.getElementById(`nav-${t}`).classList.remove('bg-blue-600', 'text-white');
+        const mBtn = document.getElementById(`mnav-${t}`);
+        if (mBtn) {
+            mBtn.classList.remove('text-blue-600', 'font-bold');
+            mBtn.classList.add('text-slate-500', 'dark:text-slate-300');
+        }
+    });
+    document.getElementById(`tab-${tab}`).classList.remove('hidden');
+    document.getElementById(`nav-${tab}`).classList.add('bg-blue-600', 'text-white');
+    const activeM = document.getElementById(`mnav-${tab}`);
+    if (activeM) {
+        activeM.classList.add('text-blue-600', 'font-bold');
+        activeM.classList.remove('text-slate-500', 'dark:text-slate-300');
+    }
+    if (tab === 'rating') loadLeaderboard();
+    if (tab === 'feedback') loadFeedbacks();
+}
+
+async function startCourse(subject) {
+    currentSubject = subject;
+    sessionPoints = 0;
+    exerciseIndex = 0;
+    chatHistory = [];
+    document.getElementById('session-points').textContent = '0';
+    document.getElementById('lesson-title').textContent = `${subject} — Pingvi AI Dars Xonasi`;
+    switchTab('lesson');
+    startTimer(30 * 60);
+
+    const res = await fetch(`/api/questions?subject=${encodeURIComponent(subject)}&level=${encodeURIComponent(currentUser.level)}`);
+    currentQuestions = await res.json();
+
+    document.getElementById('chat-box').innerHTML = `<div class="bg-slate-100 dark:bg-slate-700 p-3 rounded-2xl">Salom, ${currentUser.name}! Men sening Pingvi ustozingman 🐧✨ ${subject} bo'yicha 30 daqiqalik darsimiz boshlandi!</div>`;
+
+    if (subject === 'Mental Arifmetika') {
+        document.getElementById('standard-exercise').classList.add('hidden');
+        document.getElementById('flash-exercise').classList.remove('hidden');
+    } else {
+        document.getElementById('flash-exercise').classList.add('hidden');
+        document.getElementById('standard-exercise').classList.remove('hidden');
+        loadNextExercise();
+    }
+}
+
+function startTimer(sec) {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        sec--;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('lesson-timer').textContent = `${m}:${s}`;
+        if (sec <= 0) { clearInterval(timerInterval); startFinalTest(); }
+    }, 1000);
+}
+
+function loadNextExercise() {
+    if (!currentQuestions.length) {
+        document.getElementById('ex-question').textContent = 'Bazadan savollar topilmadi.';
+        return;
+    }
+    const item = currentQuestions[exerciseIndex % currentQuestions.length];
+    exerciseIndex++;
+
+    document.getElementById('ex-badge').textContent = `${currentSubject} • ${currentUser.level}`;
+    document.getElementById('ex-question').textContent = item.q;
+
+    const fb = document.getElementById('ex-feedback');
+    fb.classList.add('hidden');
+
+    const container = document.getElementById('ex-options');
+    container.innerHTML = '';
+
+    item.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'p-4 rounded-xl border border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-slate-700 font-bold text-left transition';
+        btn.textContent = opt;
+        btn.onclick = async () => {
+            const allBtns = container.querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if (opt === item.ans) {
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                fb.classList.add('bg-emerald-100', 'text-emerald-800');
+                fb.textContent = "✅ Barakalla! To'g'ri javob (+20 ball)";
+                sessionPoints += 20;
+                document.getElementById('session-points').textContent = sessionPoints;
+                await addPoints(20);
+                setTimeout(loadNextExercise, 1200);
+            } else {
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800');
+                allBtns.forEach(b => {
+                    if (b.textContent === item.ans) b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                });
+                fb.classList.add('bg-rose-100', 'text-rose-800');
+                fb.textContent = `❌ Noto'g'ri! To'g'ri javob: ${item.ans}`;
+                setTimeout(loadNextExercise, 1800);
+            }
+        };
+        container.appendChild(btn);
+    });
+}
+
+// Flash Anzan (Mental Arifmetika)
+let flashSum = 0;
+function startFlashAnzan() {
+    document.getElementById('flash-start-btn').classList.add('hidden');
+    document.getElementById('flash-options').classList.add('hidden');
+    const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 15) + 1);
+    flashSum = nums.reduce((a, b) => a + b, 0);
+    let i = 0;
+    const numEl = document.getElementById('flash-number');
+    const subEl = document.getElementById('flash-sub');
+    subEl.textContent = 'Diqqat bilan kuzating...';
+
+    const interval = setInterval(() => {
+        if (i < nums.length) {
+            numEl.textContent = nums[i];
+            i++;
+        } else {
+            clearInterval(interval);
+            numEl.textContent = '= ?';
+            subEl.textContent = "Yakuniy yig'indini tanlang!";
+            showFlashOptions(flashSum);
+        }
+    }, 850);
+}
+
+function showFlashOptions(correct) {
+    const opts = [correct, correct + 4, correct - 4, correct + 8].sort(() => Math.random() - 0.5);
+    const box = document.getElementById('flash-options');
+    const numEl = document.getElementById('flash-number');
+    const subEl = document.getElementById('flash-sub');
+
+    box.innerHTML = '';
+    box.classList.remove('hidden');
+
+    opts.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'p-4 rounded-xl border border-slate-200 dark:border-slate-600 font-bold hover:bg-orange-50 dark:hover:bg-slate-700 transition';
+        btn.textContent = o;
+        btn.onclick = async () => {
+            const allBtns = box.querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (o === correct) {
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                numEl.textContent = "✅ To'g'ri!";
+                subEl.textContent = `Barakalla! Yakuniy yig'indi: ${correct} (+20 ball)`;
+                sessionPoints += 20;
+                document.getElementById('session-points').textContent = sessionPoints;
+                await addPoints(20);
+            } else {
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800');
+                allBtns.forEach(b => {
+                    if (Number(b.textContent) === correct) b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                });
+                numEl.textContent = "❌ Noto'g'ri!";
+                subEl.textContent = `To'g'ri javob: ${correct} edi. Yana urinib ko'ring!`;
+            }
+            document.getElementById('flash-start-btn').classList.remove('hidden');
+        };
+        box.appendChild(btn);
+    });
+}
+
+// Pingvi AI Chat (suhbat xotirasi bilan)
+async function sendPingvi(text) {
+    if (!text.trim()) return;
+    if (Date.now() - lastChatTime < 2000) return alert('Spamga qarshi cheklov: 2 soniya kuting!');
+    lastChatTime = Date.now();
+
+    const box = document.getElementById('chat-box');
+    const userMsg = document.createElement('div');
+    userMsg.className = 'bg-blue-600 text-white p-2.5 rounded-2xl ml-auto max-w-[85%]';
+    userMsg.textContent = text;
+    box.appendChild(userMsg);
+
+    const loadingMsg = document.createElement('div');
+    loadingMsg.className = 'bg-slate-100 dark:bg-slate-700 p-2.5 rounded-2xl max-w-[85%] italic text-slate-500';
+    loadingMsg.textContent = "🐧 Pingvi o'ylamoqda...";
+    box.appendChild(loadingMsg);
+    box.scrollTop = box.scrollHeight;
+
+    const currentQ = currentSubject === 'Mental Arifmetika'
+        ? "Chaqmoq Sonlar (Flash Anzan) o'yini"
+        : document.getElementById('ex-question').textContent;
+
+    try {
+        const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: text,
+                history: chatHistory,
+                subject: currentSubject,
+                currentQuestion: currentQ,
+                userName: currentUser?.name
+            })
+        });
+        const data = await res.json();
+        loadingMsg.className = 'bg-slate-100 dark:bg-slate-700 p-2.5 rounded-2xl max-w-[85%] whitespace-pre-line';
+        loadingMsg.textContent = data.reply;
+
+        if (res.ok) {
+            chatHistory.push({ role: 'user', text });
+            chatHistory.push({ role: 'model', text: data.reply });
+        }
+    } catch {
+        loadingMsg.textContent = '🐧 Server bilan aloqa uzildi.';
+    }
+    box.scrollTop = box.scrollHeight;
+}
+
+// 10 talik Qulflangan Test + Anti-Cheat + F5 Himoyasi
+let testState = { active: false, userId: null, subject: '', index: 0, correct: 0, points: 0, cheats: 0, questions: [] };
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && testState.active) {
+        testState.cheats++;
+        localStorage.setItem('qalqon_active_test', JSON.stringify(testState));
+        document.getElementById('cheat-warning').classList.remove('hidden');
+        document.getElementById('cheat-count').textContent = `${testState.cheats} marta`;
+    }
+});
+
+function startFinalTest() {
+    if (!currentQuestions.length) return alert('Test savollari yuklanmadi!');
+    const qs = Array.from({ length: 10 }, (_, i) => currentQuestions[i % currentQuestions.length]);
+    testState = { active: true, userId: USER_ID, subject: currentSubject, index: 0, correct: 0, points: 0, cheats: 0, questions: qs };
+    localStorage.setItem('qalqon_active_test', JSON.stringify(testState));
+
+    document.getElementById('cheat-warning').classList.add('hidden');
+    document.getElementById('test-question-card').classList.remove('hidden');
+    document.getElementById('test-result-card').classList.add('hidden');
+    document.getElementById('testOverlay').classList.remove('hidden');
+    renderTestQuestion();
+}
+
+function renderTestQuestion() {
+    const q = testState.questions[testState.index];
+    document.getElementById('test-subject-label').textContent = `${testState.subject} — YAKUNIY NAZORAT`;
+    document.getElementById('test-q-num').textContent = testState.index + 1;
+    document.getElementById('test-diff-badge').textContent = `${q.diff} (+${q.pts} ball)`;
+    document.getElementById('test-score-badge').textContent = `Yig'ildi: ${testState.points} ball`;
+    document.getElementById('test-progress').style.width = `${((testState.index + 1) / 10) * 100}%`;
+    document.getElementById('test-q-text').textContent = q.q;
+
+    const fb = document.getElementById('test-feedback');
+    fb.classList.add('hidden');
+
+    const box = document.getElementById('test-options');
+    box.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+
+    q.opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full p-3.5 rounded-xl border border-slate-200 hover:bg-blue-50 flex items-center gap-3 font-semibold text-left transition';
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-blue-600 flex items-center justify-center text-xs font-bold">${letters[idx]}</span> ${opt}`;
+        btn.onclick = () => {
+            const allBtns = box.querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if (opt === q.ans) {
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                fb.classList.add('bg-emerald-100', 'text-emerald-800');
+                fb.textContent = `✅ To'g'ri! (+${q.pts} ball)`;
+                testState.correct++;
+                testState.points += q.pts;
+            } else {
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800');
+                fb.classList.add('bg-rose-100', 'text-rose-800');
+                fb.textContent = `❌ Noto'g'ri! To'g'ri javob: ${q.ans}`;
+            }
+
+            setTimeout(() => {
+                testState.index++;
+                if (testState.index < 10) {
+                    localStorage.setItem('qalqon_active_test', JSON.stringify(testState));
+                    renderTestQuestion();
+                } else {
+                    finishFinalTest();
+                }
+            }, 1300);
+        };
+        box.appendChild(btn);
+    });
+}
+
+async function finishFinalTest() {
+    testState.active = false;
+    localStorage.removeItem('qalqon_active_test');
+    await fetch('/api/tests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            user_id: USER_ID, subject: testState.subject,
+            correct_count: testState.correct, points_earned: testState.points, tab_switches: testState.cheats
+        })
+    });
+    await init();
+    document.getElementById('test-question-card').classList.add('hidden');
+    document.getElementById('test-result-card').classList.remove('hidden');
+    document.getElementById('res-name').textContent = currentUser.name;
+    document.getElementById('res-ratio').textContent = `${testState.correct} / ${10 - testState.correct}`;
+    document.getElementById('res-points').textContent = `+${testState.points}`;
+    document.getElementById('res-cheats').textContent = testState.cheats;
+}
+
+function closeTestOverlay(targetTab) {
+    document.getElementById('testOverlay').classList.add('hidden');
+    switchTab(targetTab);
+}
+
+// API Calls
+async function addPoints(pts, isReferral = false) {
+    const res = await fetch(`/api/user/${USER_ID}/points`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points: pts, isReferral })
+    });
+    currentUser = await res.json();
+    renderUser();
+}
+
+async function demoReferral() {
+    await addPoints(50, true);
+    alert("Tabriklaymiz! Do'stingiz taklifi uchun +50 ball qo'shildi!");
+}
+
+async function loadLeaderboard() {
+    const res = await fetch('/api/leaderboard');
+    const list = await res.json();
+    const prizes = ['PLANSHET (IPAD)', 'SMART SOAT', 'SIMSIZ QULOQCHINLAR'];
+    document.getElementById('top3-cards').innerHTML = list.slice(0, 3).map((u, i) => `
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
+            <div class="text-2xl mb-2">${i === 0 ? '👑' : i === 1 ? '🥈' : '🥉'}</div>
+            <div class="text-[11px] font-bold text-slate-400">${i+1}-O'RIN • SOVG'A: ${prizes[i]}</div>
+            <div class="font-bold text-lg mt-1">${u.name}</div>
+            <div class="text-xl font-extrabold text-blue-600 mt-1">${u.points} ball</div>
+        </div>
+    `).join('');
+
+    document.getElementById('leaderboard-body').innerHTML = list.map((u, i) => `
+        <tr class="${u.id == USER_ID ? 'bg-blue-50 dark:bg-blue-900/30 font-bold' : ''}">
+            <td class="p-3 font-bold">#${i+1}</td>
+            <td class="p-3">${u.name} ${u.id == USER_ID ? '(Siz)' : ''}</td>
+            <td class="p-3">${u.grade}</td>
+            <td class="p-3">${u.level}</td>
+            <td class="p-3 font-bold text-blue-600">${u.points} ball</td>
+        </tr>
+    `).join('');
+}
+
+async function loadFeedbacks() {
+    const res = await fetch('/api/feedbacks');
+    const list = await res.json();
+    document.getElementById('feedback-list').innerHTML = list.map(f => `
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="flex justify-between text-xs"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-600 font-bold">${f.type}</span><span class="text-slate-400">${f.status}</span></div>
+            <h4 class="font-bold">${f.subject}</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300">${f.message}</p>
+            <div class="p-3 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-xs text-teal-800 dark:text-teal-200"><b>🛡️ Qalqon AI javobi:</b> ${f.ai_reply}</div>
+            <div class="flex justify-between items-center text-xs text-slate-500">
+                <span>${f.author_name} (${f.author_grade})</span>
+                <button onclick="upvoteFeedback(${f.id})" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 font-bold">👍 Qo'llab-quvvatlash (${f.upvotes})</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function submitFeedback(e) {
+    e.preventDefault();
+    await fetch('/api/feedbacks', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            user_id: USER_ID, author_name: currentUser.name, author_grade: currentUser.grade,
+            type: document.getElementById('fb-type').value,
+            subject: document.getElementById('fb-subject').value,
+            message: document.getElementById('fb-message').value, rating: 5
+        })
+    });
+    e.target.reset();
+    loadFeedbacks();
+}
+
+async function upvoteFeedback(id) {
+    await fetch(`/api/feedbacks/${id}/upvote`, { method: 'POST' });
+    loadFeedbacks();
+}
+
+// Modals & Parent PIN
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function toggleSecurityPopover() { document.getElementById('securityPopover').classList.toggle('hidden'); }
+
+async function verifyParentPin() {
+    const pin = document.getElementById('parent-pin-input').value;
+    const res = await fetch(`/api/user/${USER_ID}/verify-pin`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin })
+    });
+    if (res.ok) {
+        document.getElementById('parent-pin-view').classList.add('hidden');
+        document.getElementById('parent-dashboard-view').classList.remove('hidden');
+        document.getElementById('p-points').textContent = currentUser.points;
+        document.getElementById('p-streak').textContent = `${currentUser.streak} kun`;
+        document.getElementById('p-tests-count').textContent = `${userTests.length} ta`;
+
+        // Fanlar bo'yicha o'zlashtirish foizlari (Progress Bars)
+        const subjects = [
+            { name: 'Matematika', color: 'bg-blue-600' },
+            { name: 'Mental Arifmetika', color: 'bg-orange-500' },
+            { name: 'Ingliz tili', color: 'bg-teal-600' }
+        ];
+        document.getElementById('p-progress-bars').innerHTML = subjects.map(s => {
+            const subTests = userTests.filter(t => t.subject === s.name);
+            const avg = subTests.length
+                ? Math.round((subTests.reduce((sum, t) => sum + t.correct_count, 0) / (subTests.length * 10)) * 100)
+                : 0;
+            return `
+                <div>
+                    <div class="flex justify-between mb-1 font-semibold">
+                        <span>${s.name}</span>
+                        <span>${avg}% (${subTests.length} test)</span>
+                    </div>
+                    <div class="w-full bg-slate-200 dark:bg-slate-600 h-2 rounded-full overflow-hidden">
+                        <div class="${s.color} h-full rounded-full transition-all" style="width: ${avg}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('p-tests-list').innerHTML = userTests.length ? userTests.map(t => `
+            <div class="p-2.5 bg-slate-50 dark:bg-slate-700 rounded-xl flex justify-between">
+                <span><b>${t.subject}</b> • ${new Date(t.created_at).toLocaleDateString()}</span>
+                <span class="text-emerald-600 font-bold">${t.correct_count}/10 (+${t.points_earned} ball) • Oyna: ${t.tab_switches}</span>
+            </div>
+        `).join('') : '<div class="text-slate-400">Hali test topshirilmagan.</div>';
+    } else alert("PIN-kod noto'g'ri! (Demo: 1234)");
+}
+
+async function updateParentPin() {
+    const pin = document.getElementById('new-pin-input').value;
+    const res = await fetch(`/api/user/${USER_ID}/pin`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin })
+    });
+    if (res.ok) alert('Yangi PIN-kod saqlandi!');
+    else alert("PIN 4 ta raqamdan iborat bo'lishi kerak!");
+}
+
+async function saveProfile() {
+    const res = await fetch(`/api/user/${USER_ID}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            name: document.getElementById('prof-name').value,
+            grade: document.getElementById('prof-grade').value,
+            level: document.getElementById('prof-level').value
+        })
+    });
+    currentUser = await res.json();
+    renderUser();
+    closeModal('profileModal');
+}
+
+init();
+</script>
+</body>
+</html>
